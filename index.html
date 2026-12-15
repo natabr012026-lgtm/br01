@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vehículos BR01</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.4 Arial,Helvetica,sans-serif;background:#f4f2ec;color:#111}
+header{background:#ffcc00;padding:18px 16px;border-bottom:4px solid #111}
+.code{font-size:34px;font-weight:900;line-height:1}
+.desc{font-weight:700;margin-top:4px}
+.last{font-size:14px;margin-top:8px;background:#111;color:#fff;display:inline-block;padding:4px 8px;border-radius:6px}
+main{padding:16px;max-width:520px;margin:0 auto}
+h2{font-size:15px;margin:18px 0 8px;color:#444}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:700 18px Arial,sans-serif;min-height:64px;border:3px solid #111;border-radius:12px;background:#fff;color:#111;cursor:pointer;padding:8px}
+button small{display:block;font-size:12px;font-weight:400}
+button.on{background:#111;color:#ffcc00}
+button.okb.on{background:#1d7a35;color:#fff;border-color:#1d7a35}
+button.badb.on{background:#d92c1e;color:#fff;border-color:#d92c1e}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.names button{min-height:52px;font-size:16px}
+.me{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:3px solid #111;border-radius:12px;padding:12px 14px}
+.me b{font-size:20px}
+.link{min-height:44px;border:0;background:none;text-decoration:underline;font-size:15px;font-weight:400}
+input,textarea{width:100%;font:17px Arial,sans-serif;padding:12px;border:3px solid #111;border-radius:12px;margin-top:8px}
+textarea{min-height:100px}
+.send{width:100%;margin-top:22px;min-height:70px;font-size:22px;background:#111;color:#ffcc00}
+.send:disabled{opacity:.5}
+#err{color:#d92c1e;font-weight:700;min-height:24px}
+.done{text-align:center;padding:40px 16px}
+.check{width:110px;height:110px;border-radius:50%;background:#1d7a35;color:#fff;font-size:64px;line-height:110px;margin:0 auto 16px}
+.bad{background:#d92c1e;color:#fff}
+.perr{color:#d92c1e;font-weight:700;min-height:20px;margin:8px 0 0}
+.hint{margin:0 0 8px;font-size:15px;color:#444}
+#pin{font-size:24px;letter-spacing:8px;text-align:center}
+.load{padding:40px 16px;text-align:center;font-weight:700}
+.load button{margin-top:16px;padding:0 24px}
+</style>
+</head>
+<body>
+<div id="app"><div class="load">Cargando… / Loading…</div></div>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbyBW6GQWUCfynrK2QyaqUmw9bb_n7J3V7JyZtiKIRLQ8rifMkzh409bVaGx2xgQqUc13Q/exec";
+var V = (new URLSearchParams(location.search).get("v") || "").trim().toUpperCase();
+var D = null;
+function api(op, data){
+  data.op = op;
+  return fetch(API, { method: "POST", body: JSON.stringify(data), credentials: "omit", redirect: "follow" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (!j.ok) throw new Error(j.error || "Error"); return j; });
+}
+var app = document.getElementById("app");
+var nombre = "", pin = "";
+try { nombre = localStorage.getItem("br01_nombre") || ""; pin = localStorage.getItem("br01_pin") || ""; } catch (e) {}
+if (!pin) nombre = "";
+var accion = "", novedad = false, elegido = "", pinErr = "";
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function sugerir(){ accion = (D.lastA === "TOMAR" && D.lastN === nombre) ? "DEVOLVER" : "TOMAR"; }
+function guardar(n, p){ nombre = n; pin = p; try { localStorage.setItem("br01_nombre", n); localStorage.setItem("br01_pin", p); } catch (e) {} sugerir(); }
+function olvidar(){ nombre = ""; pin = ""; try { localStorage.removeItem("br01_nombre"); localStorage.removeItem("br01_pin"); } catch (e) {} }
+
+function quien(){
+  if (nombre) return '<div class="me"><b>' + esc(nombre) + '</b><button class="link" data-x="cambiar">No soy yo</button></div>';
+  if (elegido) return '<div class="me"><b>' + esc(elegido) + '</b><button class="link" data-x="volver">Volver</button></div>' +
+    '<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Tu PIN de 4 números / Your PIN">' +
+    '<button data-x="okpin" style="width:100%;margin-top:8px">Entrar</button><p class="perr">' + esc(pinErr) + '</p>';
+  if (!D.trab.length) return '<p class="perr">No hay trabajadores registrados. Avisa al supervisor.</p>';
+  return '<p class="hint">Toca tu nombre. Solo la primera vez te pide tu PIN.</p><div class="names">' +
+    D.trab.map(function(n,i){return '<button data-t="' + i + '">' + esc(n) + '</button>';}).join("") + '</div>';
+}
+
+function render(){
+  if (!D.v) { app.innerHTML = '<header class="bad"><div class="code">QR no válido</div><div class="desc">Avisa al supervisor / Tell your supervisor</div></header>'; return; }
+  app.innerHTML =
+    '<header><div class="code">' + esc(D.v) + '</div><div class="desc">' + esc(D.desc) + '</div>' +
+    (D.lastA ? '<div class="last">Último: ' + esc(D.lastA) + ' · ' + esc(D.lastN) + ' · ' + esc(D.lastT) + '</div>' : '') + '</header>' +
+    '<main><h2>Trabajador / Worker</h2><div id="who">' + quien() + '</div>' +
+    (nombre ?
+    '<h2>¿Qué vas a hacer? / Action</h2><div class="two">' +
+      '<button data-a="TOMAR" class="' + (accion==="TOMAR"?"on":"") + '">TOMAR<small>Take</small></button>' +
+      '<button data-a="DEVOLVER" class="' + (accion==="DEVOLVER"?"on":"") + '">DEVOLVER<small>Return</small></button></div>' +
+    '<h2>Estado del vehículo / Condition</h2><div class="two">' +
+      '<button data-n="0" class="okb ' + (!novedad?"on":"") + '">✓ SIN NOVEDAD<small>No issues</small></button>' +
+      '<button data-n="1" class="badb ' + (novedad?"on":"") + '">CON NOVEDAD<small>Issue to report</small></button></div>' +
+    (novedad ? '<textarea id="desc" placeholder="Describe el daño o problema / Describe the issue"></textarea>' : '') +
+    '<button class="send" id="send">ENVIAR</button><p id="err"></p>' : '') + '</main>';
+  var p = document.getElementById("pin"); if (p) p.focus();
+}
+
+function revisarPin(btn){
+  var v = document.getElementById("pin").value.trim();
+  if (!/^[0-9]{4}$/.test(v)) { pinErr = "Escribe los 4 números de tu PIN"; render(); return; }
+  btn.disabled = true; btn.textContent = "Revisando…";
+  api("verificar", { nombre: elegido, pin: v })
+    .then(function(){ guardar(elegido, v); elegido = ""; pinErr = ""; render(); })
+    .catch(function(x){ pinErr = (x && x.message) ? x.message : "No se pudo revisar, intenta de nuevo"; render(); });
+}
+
+app.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b || !D) return;
+  var keep = document.getElementById("desc"), txt = keep ? keep.value : "";
+  if (b.dataset.t !== undefined) { elegido = D.trab[+b.dataset.t]; pinErr = ""; }
+  else if (b.dataset.x === "cambiar") { olvidar(); }
+  else if (b.dataset.x === "volver") { elegido = ""; pinErr = ""; }
+  else if (b.dataset.x === "okpin") { revisarPin(b); return; }
+  else if (b.dataset.a) { accion = b.dataset.a; }
+  else if (b.dataset.n) { novedad = b.dataset.n === "1"; }
+  else if (b.id === "send") { enviar(b); return; }
+  render();
+  var d = document.getElementById("desc"); if (d) { d.value = txt; if (novedad && b.dataset.n) d.focus(); }
+});
+app.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.id === "pin") { e.preventDefault(); var b = app.querySelector('[data-x="okpin"]'); if (b) revisarPin(b); } });
+
+function enviar(btn){
+  var err = document.getElementById("err"), d = document.getElementById("desc");
+  if (novedad && (!d || !d.value.trim())) { err.textContent = "Describe la novedad / Describe the issue"; return; }
+  btn.disabled = true; btn.textContent = "Enviando…"; err.textContent = "";
+  api("registrar", { v: D.v, nombre: nombre, pin: pin, accion: accion, novedad: novedad, desc: d ? d.value : "" })
+    .then(function(j){ var t = j.t;
+      app.innerHTML = '<div class="done"><div class="check">✓</div><h1>Registrado</h1><p><b>' + esc(accion) + '</b> · ' + esc(D.v) + '</p><p>' + esc(nombre) + ' · ' + esc(t) + '</p><p>' + (novedad ? 'CON NOVEDAD' : 'SIN NOVEDAD') + '</p><p>Ya puedes cerrar esta página.</p></div>';
+    })
+    .catch(function(x){
+      var m = (x && x.message) ? x.message : "intenta de nuevo";
+      if (/PIN|lista/.test(m)) { olvidar(); pinErr = m; render(); return; }
+      btn.disabled = false; btn.textContent = "ENVIAR"; err.textContent = "No se pudo registrar: " + m;
+    });
+}
+
+
+function cargar(){
+  app.innerHTML = '<div class="load">Cargando… / Loading…</div>';
+  fetch(API + "?api=1&v=" + encodeURIComponent(V), { credentials: "omit", redirect: "follow" })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ D = d; sugerir(); render(); })
+    .catch(function(){ app.innerHTML = '<div class="load">No se pudo conectar. Revisa tu internet.<br>Could not connect.<br><button id="retry">Reintentar / Retry</button></div>'; });
+}
+app.addEventListener("click", function(e){ if (e.target.id === "retry") cargar(); });
+cargar();
+</script>
+</body>
+</html>
