@@ -2,53 +2,107 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#14161a">
 <title>Vehículos BR01</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font:17px/1.4 Arial,Helvetica,sans-serif;background:#f4f2ec;color:#111}
-header{background:#ffcc00;padding:18px 16px;border-bottom:4px solid #111}
-.code{font-size:34px;font-weight:900;line-height:1}
-.desc{font-weight:700;margin-top:4px}
-.last{font-size:14px;margin-top:8px;background:#111;color:#fff;display:inline-block;padding:4px 8px;border-radius:6px}
-main{padding:16px;max-width:520px;margin:0 auto}
-h2{font-size:15px;margin:18px 0 8px;color:#444}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{font:700 18px Arial,sans-serif;min-height:64px;border:3px solid #111;border-radius:12px;background:#fff;color:#111;cursor:pointer;padding:8px}
-button small{display:block;font-size:12px;font-weight:400}
-button.on{background:#111;color:#ffcc00}
-button.okb.on{background:#1d7a35;color:#fff;border-color:#1d7a35}
-button.badb.on{background:#d92c1e;color:#fff;border-color:#d92c1e}
+:root{--y:#ffc400;--ink:#14161a;--ink2:#2a2e35;--mut:#6b7280;--bg:#eef0f3;--card:#fff;--line:#e3e6ea;--ok:#16a34a;--bad:#dc2626;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+.top{background:var(--ink);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 26px;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,var(--ink) 14px 28px)}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;color:#aeb4bd;text-transform:uppercase}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--y);display:inline-block}
+.plate{display:inline-block;margin-top:12px;background:var(--y);color:var(--ink);font-weight:900;font-size:32px;letter-spacing:.02em;line-height:1;padding:10px 14px;border-radius:12px}
+.model{margin-top:10px;font-size:17px;font-weight:600}
+.last{margin-top:12px;display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:13px;color:#d6dae0}
+.last b{color:#fff}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:4px;background:var(--ok)}
+.dot.out{background:#fb923c}
+main{max-width:520px;margin:0 auto;padding:16px 14px calc(120px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05)}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15px;font-weight:800}
+.step span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:13px}
+.step small{font-weight:500;color:var(--mut);font-size:13px}
+.hint{margin:0 0 12px;font-size:14px;color:var(--mut)}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.names button{min-height:52px;font-size:16px}
-.me{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:3px solid #111;border-radius:12px;padding:12px 14px}
-.me b{font-size:20px}
-.link{min-height:44px;border:0;background:none;text-decoration:underline;font-size:15px;font-weight:400}
-input,textarea{width:100%;font:17px Arial,sans-serif;padding:12px;border:3px solid #111;border-radius:12px;margin-top:8px}
-textarea{min-height:100px}
-.send{width:100%;margin-top:22px;min-height:70px;font-size:22px;background:#111;color:#ffcc00}
-.send:disabled{opacity:.5}
-#err{color:#d92c1e;font-weight:700;min-height:24px}
-.done{text-align:center;padding:40px 16px}
-.check{width:110px;height:110px;border-radius:50%;background:#1d7a35;color:#fff;font-size:64px;line-height:110px;margin:0 auto 16px}
-.bad{background:#d92c1e;color:#fff}
-.perr{color:#d92c1e;font-weight:700;min-height:20px;margin:8px 0 0}
-.hint{margin:0 0 8px;font-size:15px;color:#444}
-#pin{font-size:24px;letter-spacing:8px;text-align:center}
-#med{font-size:24px;text-align:center}
-.warn{background:#fff3cd;border:3px solid #d92c1e;border-radius:12px;padding:14px;margin-top:18px;font-size:16px}
-.load{padding:40px 16px;text-align:center;font-weight:700}
-.load button{margin-top:16px;padding:0 24px}
+.names button{display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.names button:active{background:#f6f7f9}
+.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:13px;font-weight:800}
+.me{display:flex;align-items:center;gap:12px}
+.me .av{width:46px;height:46px;font-size:16px}
+.me b{font-size:19px;display:block}
+.me small{color:var(--mut);font-size:13px}
+.me .grow{flex:1;min-width:0}
+.link{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:14px;padding:10px 4px;cursor:pointer}
+.pinbox{margin-top:14px}
+input,textarea{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:#f8f9fb;outline:none;font-size:17px}
+input:focus,textarea:focus{border-color:var(--ink);background:#fff;box-shadow:0 0 0 4px rgba(255,196,0,.35)}
+#pin{font-size:28px;letter-spacing:14px;text-align:center;font-weight:800}
+#med{font-size:30px;text-align:center;font-weight:800;letter-spacing:.04em}
+textarea{min-height:96px;margin-top:12px;resize:vertical}
+.btn{width:100%;min-height:54px;margin-top:10px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;padding:12px 8px;border:2px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;font-weight:900;font-size:18px;transition:transform .08s}
+.opt:active{transform:scale(.98)}
+.opt small{font-weight:600;font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.opt svg{width:30px;height:30px}
+.opt.on{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(20,22,26,.25)}
+.opt.on small{color:var(--y)}
+.opt.okb.on{background:var(--ok);border-color:var(--ok)}
+.opt.okb.on small,.opt.badb.on small{color:#fff;opacity:.85}
+.opt.badb.on{background:var(--bad);border-color:var(--bad)}
+.lastm{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff8db;border:1px solid #ffe58a;font-size:14px}
+.lastm b{font-size:17px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(238,240,243,0),var(--bg) 30%)}
+.bar .in{max-width:520px;margin:0 auto}
+.send{width:100%;min-height:62px;border:0;border-radius:16px;background:var(--y);color:var(--ink);font-weight:900;font-size:20px;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px rgba(255,196,0,.45),inset 0 -3px 0 rgba(0,0,0,.12)}
+.send:disabled{opacity:.6}
+#err{margin:8px 0 0;color:var(--bad);font-weight:700;font-size:14px;text-align:center;min-height:0}
+#err:empty{display:none}
+.perr{color:var(--bad);font-weight:700;font-size:14px;margin:10px 0 0}
+.perr:empty{display:none}
+.warn{display:flex;gap:12px;background:#fff4e5;border:1.5px solid #fdba74;border-radius:var(--r);padding:16px;margin-bottom:14px;font-size:15px}
+.warn .ic{flex:none;width:36px;height:36px;border-radius:50%;background:#fb923c;color:#fff;display:grid;place-items:center;font-weight:900}
+.warn p{margin:0 0 8px}
+.warn p:last-child{margin:0;color:#7c4a12}
+.done{max-width:520px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 18px 40px;text-align:center}
+.ring{width:112px;height:112px;margin:0 auto 18px;border-radius:50%;background:var(--ok);display:grid;place-items:center;box-shadow:0 0 0 12px rgba(22,163,74,.14);animation:pop .35s ease-out}
+.ring svg{width:56px;height:56px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.done h1{margin:0;font-size:26px}
+.done .sub{color:var(--mut);margin:6px 0 20px}
+.sum{background:#fff;border-radius:var(--r);padding:6px 16px;text-align:left;box-shadow:0 4px 14px rgba(16,24,40,.06)}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum div:last-child{border:0}
+.sum span{color:var(--mut)}
+.sum b{text-align:right}
+.tag{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800}
+.tag.ok{background:#dcfce7;color:#166534}.tag.bad{background:#fee2e2;color:#991b1b}
+.close{margin-top:22px;color:var(--mut);font-size:14px}
+.bad-top{background:var(--bad)}
+.load{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;font-weight:700;color:var(--mut)}
+.spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid #d7dbe0;border-top-color:var(--ink);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load .btn{width:auto;padding:0 26px;margin-top:16px}
 </style>
 </head>
 <body>
-<div id="app"><div class="load">Cargando… / Loading…</div></div>
+<div id="app"><div class="load"><div><div class="spin"></div>Cargando… / Loading…</div></div></div>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbyBW6GQWUCfynrK2QyaqUmw9bb_n7J3V7JyZtiKIRLQ8rifMkzh409bVaGx2xgQqUc13Q/exec";
 var V = (new URLSearchParams(location.search).get("v") || "").trim().toUpperCase();
 var D = null;
 var AC = { TOMAR: "TOMAR / TAKE", DEVOLVER: "DEVOLVER / RETURN" };
+var IC = {
+  take: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
+  ret: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg>',
+  big: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+};
 function api(op, data){
   data.op = op;
   return fetch(API, { method: "POST", body: JSON.stringify(data), credentials: "omit", redirect: "follow" })
@@ -62,41 +116,53 @@ if (!pin) nombre = "";
 var accion = "", novedad = false, elegido = "", pinErr = "";
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function ini(n){ var p = String(n).trim().split(/\s+/); return esc(((p[0]||"")[0]||"") + ((p[1]||"")[0]||"")).toUpperCase(); }
 function otroV(){ var x = D && D.uso ? D.uso[nombre] : ""; return x && x !== D.v ? x : ""; }
 function sugerir(){ accion = (D.lastA === "TOMAR" && D.lastN === nombre) ? "DEVOLVER" : "TOMAR"; }
 function guardar(n, p){ nombre = n; pin = p; try { localStorage.setItem("br01_nombre", n); localStorage.setItem("br01_pin", p); } catch (e) {} sugerir(); }
 function olvidar(){ nombre = ""; pin = ""; try { localStorage.removeItem("br01_nombre"); localStorage.removeItem("br01_pin"); } catch (e) {} }
+function paso(n, es, en){ return '<h2 class="step"><span>' + n + '</span>' + es + ' <small>/ ' + en + '</small></h2>'; }
 
 function quien(){
-  if (nombre) return '<div class="me"><b>' + esc(nombre) + '</b><button class="link" data-x="cambiar">No soy yo / Not me</button></div>';
-  if (elegido) return '<div class="me"><b>' + esc(elegido) + '</b><button class="link" data-x="volver">Volver / Back</button></div>' +
-    '<input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Tu PIN de 4 números / Your PIN">' +
-    '<button data-x="okpin" style="width:100%;margin-top:8px">Entrar / Enter</button><p class="perr">' + esc(pinErr) + '</p>';
+  if (nombre) return '<div class="me"><div class="av">' + ini(nombre) + '</div><div class="grow"><b>' + esc(nombre) + '</b><small>Conectado / Signed in</small></div><button class="link" data-x="cambiar">No soy yo<br>Not me</button></div>';
+  if (elegido) return '<div class="me"><div class="av">' + ini(elegido) + '</div><div class="grow"><b>' + esc(elegido) + '</b><small>Escribe tu PIN / Enter your PIN</small></div><button class="link" data-x="volver">Volver<br>Back</button></div>' +
+    '<div class="pinbox"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">' +
+    '<button class="btn" data-x="okpin">Entrar / Enter</button><p class="perr">' + esc(pinErr) + '</p></div>';
   if (!D.trab.length) return '<p class="perr">No hay trabajadores registrados. Avisa al supervisor. / No workers registered. Tell your supervisor.</p>';
   return '<p class="hint">Toca tu nombre. Solo la primera vez te pide tu PIN.<br>Tap your name. Your PIN is only asked the first time.</p><div class="names">' +
-    D.trab.map(function(n,i){return '<button data-t="' + i + '">' + esc(n) + '</button>';}).join("") + '</div>';
+    D.trab.map(function(n,i){return '<button data-t="' + i + '"><span class="av">' + ini(n) + '</span>' + esc(n) + '</button>';}).join("") + '</div>';
+}
+
+function cabecera(){
+  var fuera = D.lastA === "TOMAR";
+  return '<header class="top"><div class="brand"><i></i>BR01 · Registro de vehículos</div>' +
+    '<div class="plate">' + esc(D.v) + '</div><div class="model">' + esc(D.desc) + '</div>' +
+    (D.lastA ? '<div class="last"><span class="dot' + (fuera ? ' out' : '') + '"></span><div>' +
+      (fuera ? '<b>En uso / In use</b>' : '<b>Disponible / Available</b>') + '<br>Último / Last: ' + esc(AC[D.lastA] || D.lastA) + ' · ' + esc(D.lastN) + ' · ' + esc(D.lastT) + '</div></div>' : '') +
+    '</header>';
 }
 
 function render(){
-  if (!D.v) { app.innerHTML = '<header class="bad"><div class="code">QR no válido / Invalid QR</div><div class="desc">Avisa al supervisor / Tell your supervisor</div></header>'; return; }
-  app.innerHTML =
-    '<header><div class="code">' + esc(D.v) + '</div><div class="desc">' + esc(D.desc) + '</div>' +
-    (D.lastA ? '<div class="last">Último / Last: ' + esc(AC[D.lastA] || D.lastA) + ' · ' + esc(D.lastN) + ' · ' + esc(D.lastT) + '</div>' : '') + '</header>' +
-    '<main><h2>Trabajador / Worker</h2><div id="who">' + quien() + '</div>' +
+  if (!D.v) { app.innerHTML = '<header class="top bad-top"><div class="brand"><i></i>BR01</div><div class="plate">QR no válido</div><div class="model">Invalid QR · Avisa al supervisor / Tell your supervisor</div></header>'; return; }
+  var listo = nombre && !otroV();
+  app.innerHTML = cabecera() + '<main>' +
+    '<section class="card">' + paso(1, "Trabajador", "Worker") + quien() + '</section>' +
     (nombre && otroV() ?
-    '<div class="warn"><b>Ya tienes el ' + esc(otroV()) + '.</b><br>Devuélvelo antes de tomar otro vehículo: escanea el QR del ' + esc(otroV()) + ' y marca DEVOLVER.<br><br><b>You already have ' + esc(otroV()) + '.</b><br>Return it before taking another vehicle: scan the ' + esc(otroV()) + ' QR and choose RETURN.</div>' : '') +
-    (nombre && !otroV() ?
-    '<h2>¿Qué vas a hacer? / Action</h2><div class="two">' +
-      '<button data-a="TOMAR" class="' + (accion==="TOMAR"?"on":"") + '">TOMAR<small>Take</small></button>' +
-      '<button data-a="DEVOLVER" class="' + (accion==="DEVOLVER"?"on":"") + '">DEVOLVER<small>Return</small></button></div>' +
-    '<h2>Estado del vehículo / Condition</h2><div class="two">' +
-      '<button data-n="0" class="okb ' + (!novedad?"on":"") + '">✓ SIN NOVEDAD<small>No issues</small></button>' +
-      '<button data-n="1" class="badb ' + (novedad?"on":"") + '">CON NOVEDAD<small>Issue to report</small></button></div>' +
-    (novedad ? '<textarea id="desc" placeholder="Describe el daño o problema / Describe the issue"></textarea>' : '') +
-    '<h2>Lectura del medidor / Meter reading</h2><p class="hint">Escribe el número que marca el medidor (horómetro u odómetro).<br>Enter the number shown on the meter.' +
-    (D.lastM ? '<br><b>Última lectura / Last reading: ' + esc(D.lastM) + '</b>' : '') + '</p>' +
-    '<input id="med" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. / E.g. 1234.5">' +
-    '<button class="send" id="send">ENVIAR / SEND</button><p id="err"></p>' : '') + '</main>';
+    '<div class="warn"><div class="ic">!</div><div><p><b>Ya tienes el ' + esc(otroV()) + '.</b> Devuélvelo antes de tomar otro vehículo: escanea el QR del ' + esc(otroV()) + ' y marca DEVOLVER.</p><p><b>You already have ' + esc(otroV()) + '.</b> Return it before taking another vehicle: scan the ' + esc(otroV()) + ' QR and choose RETURN.</p></div></div>' : '') +
+    (listo ?
+    '<section class="card">' + paso(2, "¿Qué vas a hacer?", "Action") + '<div class="two">' +
+      '<button data-a="TOMAR" class="opt ' + (accion==="TOMAR"?"on":"") + '">' + IC.take + 'TOMAR<small>Take</small></button>' +
+      '<button data-a="DEVOLVER" class="opt ' + (accion==="DEVOLVER"?"on":"") + '">' + IC.ret + 'DEVOLVER<small>Return</small></button></div></section>' +
+    '<section class="card">' + paso(3, "Estado del vehículo", "Condition") + '<div class="two">' +
+      '<button data-n="0" class="opt okb ' + (!novedad?"on":"") + '">' + IC.ok + 'SIN NOVEDAD<small>No issues</small></button>' +
+      '<button data-n="1" class="opt badb ' + (novedad?"on":"") + '">' + IC.bad + 'CON NOVEDAD<small>Issue</small></button></div>' +
+    (novedad ? '<textarea id="desc" placeholder="Describe el daño o problema / Describe the issue"></textarea>' : '') + '</section>' +
+    '<section class="card">' + paso(4, "Lectura del medidor", "Meter") +
+    '<p class="hint">Escribe el número que marca el medidor (horómetro u odómetro).<br>Enter the number shown on the meter.</p>' +
+    (D.lastM ? '<div class="lastm"><span>Última lectura / Last reading</span><b>' + esc(D.lastM) + '</b></div>' : '') +
+    '<input id="med" type="text" inputmode="decimal" autocomplete="off" placeholder="0000.0"></section>' : '') +
+    '</main>' +
+    (listo ? '<div class="bar"><div class="in"><button class="send" id="send">ENVIAR / SEND</button><p id="err"></p></div></div>' : '');
   var p = document.getElementById("pin"); if (p) p.focus();
 }
 
@@ -120,7 +186,10 @@ app.addEventListener("click", function(e){
   else if (b.dataset.a) { accion = b.dataset.a; }
   else if (b.dataset.n) { novedad = b.dataset.n === "1"; }
   else if (b.id === "send") { enviar(b); return; }
+  else return;
+  var y = window.scrollY;
   render();
+  window.scrollTo(0, y);
   var m = document.getElementById("med"); if (m) m.value = mtxt;
   var d = document.getElementById("desc"); if (d) { d.value = txt; if (novedad && b.dataset.n) d.focus(); }
 });
@@ -128,13 +197,21 @@ app.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.i
 
 function enviar(btn){
   var err = document.getElementById("err"), d = document.getElementById("desc");
-  if (novedad && (!d || !d.value.trim())) { err.textContent = "Describe la novedad / Describe the issue"; return; }
+  if (novedad && (!d || !d.value.trim())) { err.textContent = "Describe la novedad / Describe the issue"; if (d) d.focus(); return; }
   var mi = document.getElementById("med"), mv = mi ? mi.value.trim().replace(",", ".") : "";
   if (!/^[0-9]+(\.[0-9]+)?$/.test(mv)) { err.textContent = "Escribe la lectura del medidor (solo números) / Enter the meter reading (numbers only)"; if (mi) mi.focus(); return; }
   btn.disabled = true; btn.textContent = "Enviando… / Sending…"; err.textContent = "";
   api("registrar", { v: D.v, nombre: nombre, pin: pin, accion: accion, novedad: novedad, desc: d ? d.value : "", medidor: mv })
     .then(function(j){ var t = j.t;
-      app.innerHTML = '<div class="done"><div class="check">✓</div><h1>Registrado / Saved</h1><p><b>' + esc(AC[accion]) + '</b> · ' + esc(D.v) + '</p><p>' + esc(nombre) + ' · ' + esc(t) + '</p><p>' + (novedad ? 'CON NOVEDAD / Issue reported' : 'SIN NOVEDAD / No issues') + '</p><p>Medidor / Meter: ' + esc(mv) + '</p><p>Ya puedes cerrar esta página.<br>You can close this page.</p></div>';
+      window.scrollTo(0, 0);
+      app.innerHTML = '<div class="done"><div class="ring">' + IC.big + '</div><h1>Registrado</h1><p class="sub">Saved</p>' +
+        '<div class="sum"><div><span>Vehículo / Vehicle</span><b>' + esc(D.v) + '</b></div>' +
+        '<div><span>Acción / Action</span><b>' + esc(AC[accion]) + '</b></div>' +
+        '<div><span>Trabajador / Worker</span><b>' + esc(nombre) + '</b></div>' +
+        '<div><span>Estado / Condition</span><b>' + (novedad ? '<span class="tag bad">CON NOVEDAD / ISSUE</span>' : '<span class="tag ok">SIN NOVEDAD / OK</span>') + '</b></div>' +
+        '<div><span>Medidor / Meter</span><b>' + esc(mv) + '</b></div>' +
+        '<div><span>Fecha / Date</span><b>' + esc(t) + '</b></div></div>' +
+        '<p class="close">Ya puedes cerrar esta página.<br>You can close this page.</p></div>';
     })
     .catch(function(x){
       var m = (x && x.message) ? x.message : "intenta de nuevo / try again";
@@ -143,13 +220,12 @@ function enviar(btn){
     });
 }
 
-
 function cargar(){
-  app.innerHTML = '<div class="load">Cargando… / Loading…</div>';
+  app.innerHTML = '<div class="load"><div><div class="spin"></div>Cargando… / Loading…</div></div>';
   fetch(API + "?api=1&v=" + encodeURIComponent(V), { credentials: "omit", redirect: "follow" })
     .then(function(r){ return r.json(); })
     .then(function(d){ D = d; sugerir(); render(); })
-    .catch(function(){ app.innerHTML = '<div class="load">No se pudo conectar. Revisa tu internet.<br>Could not connect.<br><button id="retry">Reintentar / Retry</button></div>'; });
+    .catch(function(){ app.innerHTML = '<div class="load"><div>No se pudo conectar. Revisa tu internet.<br>Could not connect.<br><button class="btn" id="retry">Reintentar / Retry</button></div></div>'; });
 }
 app.addEventListener("click", function(e){ if (e.target.id === "retry") cargar(); });
 cargar();
