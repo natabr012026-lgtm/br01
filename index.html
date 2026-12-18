@@ -27,10 +27,14 @@ main{max-width:520px;margin:0 auto;padding:16px 14px calc(120px + env(safe-area-
 .step span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:13px}
 .step small{font-weight:500;color:var(--mut);font-size:13px}
 .hint{margin:0 0 12px;font-size:14px;color:var(--mut)}
-.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .names button{display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:600;font-size:15px;cursor:pointer}
 .names button:active{background:#f6f7f9}
 .av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:13px;font-weight:800}
+.av.boss{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--y)}
+.role{display:inline-flex;vertical-align:-2px;margin-left:5px;color:#ca8a04}
+.role svg{width:22px;height:18px}
+.nm{display:flex;flex-direction:column;align-items:flex-start}
 .me{display:flex;align-items:center;gap:12px}
 .me .av{width:46px;height:46px;font-size:16px}
 .me b{font-size:19px;display:block}
@@ -114,6 +118,10 @@ var nombre = "", pin = "";
 try { nombre = localStorage.getItem("br01_nombre") || ""; pin = localStorage.getItem("br01_pin") || ""; } catch (e) {}
 if (!pin) nombre = "";
 var accion = "", novedad = false, elegido = "", pinErr = "";
+var JEFES = ["Erik Peña"];
+function jefe(n){ return JEFES.indexOf(String(n).trim()) >= 0; }
+function avatar(n){ return '<span class="av' + (jefe(n) ? ' boss' : '') + '">' + ini(n) + '</span>'; }
+function rol(n){ return jefe(n) ? '<span class="role" title="Jefe / Boss"><svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C10 2 21 2 29.5 4.5"/><path d="M3.5 12.5C9 7 20 6.5 29 11.5C21 15.5 10 16.5 3.5 12.5z"/><circle cx="15" cy="11.3" r="3.2" fill="currentColor" stroke="none"/><path d="M12 15.6L10.6 24"/><path d="M17.5 15.6C19 20.5 23.5 23 26.5 20.6C28.5 19 27 16.2 24.6 17.2"/></svg></span>' : ''; }
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ini(n){ var p = String(n).trim().split(/\s+/); return esc(((p[0]||"")[0]||"") + ((p[1]||"")[0]||"")).toUpperCase(); }
@@ -124,13 +132,13 @@ function olvidar(){ nombre = ""; pin = ""; try { localStorage.removeItem("br01_n
 function paso(n, es, en){ return '<h2 class="step"><span>' + n + '</span>' + es + ' <small>/ ' + en + '</small></h2>'; }
 
 function quien(){
-  if (nombre) return '<div class="me"><div class="av">' + ini(nombre) + '</div><div class="grow"><b>' + esc(nombre) + '</b><small>Conectado / Signed in</small></div><button class="link" data-x="cambiar">No soy yo<br>Not me</button></div>';
-  if (elegido) return '<div class="me"><div class="av">' + ini(elegido) + '</div><div class="grow"><b>' + esc(elegido) + '</b><small>Escribe tu PIN / Enter your PIN</small></div><button class="link" data-x="volver">Volver<br>Back</button></div>' +
+  if (nombre) return '<div class="me">' + avatar(nombre) + '<div class="grow"><b>' + esc(nombre) + rol(nombre) + '</b>' + '<small style="display:block">Conectado / Signed in</small></div><button class="link" data-x="cambiar">No soy yo<br>Not me</button></div>';
+  if (elegido) return '<div class="me">' + avatar(elegido) + '<div class="grow"><b>' + esc(elegido) + rol(elegido) + '</b>' + '<small style="display:block">Escribe tu PIN / Enter your PIN</small></div><button class="link" data-x="volver">Volver<br>Back</button></div>' +
     '<div class="pinbox"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">' +
     '<button class="btn" data-x="okpin">Entrar / Enter</button><p class="perr">' + esc(pinErr) + '</p></div>';
   if (!D.trab.length) return '<p class="perr">No hay trabajadores registrados. Avisa al supervisor. / No workers registered. Tell your supervisor.</p>';
   return '<p class="hint">Toca tu nombre. Solo la primera vez te pide tu PIN.<br>Tap your name. Your PIN is only asked the first time.</p><div class="names">' +
-    D.trab.map(function(n,i){return '<button data-t="' + i + '"><span class="av">' + ini(n) + '</span>' + esc(n) + '</button>';}).join("") + '</div>';
+    D.trab.map(function(n,i){return '<button data-t="' + i + '"' + '' + '>' + avatar(n) + '<span' + (jefe(n) ? ' style="white-space:nowrap"' : '') + '>' + esc(n) + rol(n) + '</span></button>';}).join("") + '</div>';
 }
 
 function cabecera(){
