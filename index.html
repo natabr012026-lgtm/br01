@@ -36,6 +36,7 @@ textarea{min-height:100px}
 .perr{color:#d92c1e;font-weight:700;min-height:20px;margin:8px 0 0}
 .hint{margin:0 0 8px;font-size:15px;color:#444}
 #pin{font-size:24px;letter-spacing:8px;text-align:center}
+#med{font-size:24px;text-align:center}
 .warn{background:#fff3cd;border:3px solid #d92c1e;border-radius:12px;padding:14px;margin-top:18px;font-size:16px}
 .load{padding:40px 16px;text-align:center;font-weight:700}
 .load button{margin-top:16px;padding:0 24px}
@@ -92,6 +93,9 @@ function render(){
       '<button data-n="0" class="okb ' + (!novedad?"on":"") + '">✓ SIN NOVEDAD<small>No issues</small></button>' +
       '<button data-n="1" class="badb ' + (novedad?"on":"") + '">CON NOVEDAD<small>Issue to report</small></button></div>' +
     (novedad ? '<textarea id="desc" placeholder="Describe el daño o problema / Describe the issue"></textarea>' : '') +
+    '<h2>Lectura del medidor / Meter reading</h2><p class="hint">Escribe el número que marca el medidor (horómetro u odómetro).<br>Enter the number shown on the meter.' +
+    (D.lastM ? '<br><b>Última lectura / Last reading: ' + esc(D.lastM) + '</b>' : '') + '</p>' +
+    '<input id="med" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. / E.g. 1234.5">' +
     '<button class="send" id="send">ENVIAR / SEND</button><p id="err"></p>' : '') + '</main>';
   var p = document.getElementById("pin"); if (p) p.focus();
 }
@@ -108,6 +112,7 @@ function revisarPin(btn){
 app.addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b || !D) return;
   var keep = document.getElementById("desc"), txt = keep ? keep.value : "";
+  var km = document.getElementById("med"), mtxt = km ? km.value : "";
   if (b.dataset.t !== undefined) { elegido = D.trab[+b.dataset.t]; pinErr = ""; }
   else if (b.dataset.x === "cambiar") { olvidar(); }
   else if (b.dataset.x === "volver") { elegido = ""; pinErr = ""; }
@@ -116,6 +121,7 @@ app.addEventListener("click", function(e){
   else if (b.dataset.n) { novedad = b.dataset.n === "1"; }
   else if (b.id === "send") { enviar(b); return; }
   render();
+  var m = document.getElementById("med"); if (m) m.value = mtxt;
   var d = document.getElementById("desc"); if (d) { d.value = txt; if (novedad && b.dataset.n) d.focus(); }
 });
 app.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.id === "pin") { e.preventDefault(); var b = app.querySelector('[data-x="okpin"]'); if (b) revisarPin(b); } });
@@ -123,10 +129,12 @@ app.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.i
 function enviar(btn){
   var err = document.getElementById("err"), d = document.getElementById("desc");
   if (novedad && (!d || !d.value.trim())) { err.textContent = "Describe la novedad / Describe the issue"; return; }
+  var mi = document.getElementById("med"), mv = mi ? mi.value.trim().replace(",", ".") : "";
+  if (!/^[0-9]+(\.[0-9]+)?$/.test(mv)) { err.textContent = "Escribe la lectura del medidor (solo números) / Enter the meter reading (numbers only)"; if (mi) mi.focus(); return; }
   btn.disabled = true; btn.textContent = "Enviando… / Sending…"; err.textContent = "";
-  api("registrar", { v: D.v, nombre: nombre, pin: pin, accion: accion, novedad: novedad, desc: d ? d.value : "" })
+  api("registrar", { v: D.v, nombre: nombre, pin: pin, accion: accion, novedad: novedad, desc: d ? d.value : "", medidor: mv })
     .then(function(j){ var t = j.t;
-      app.innerHTML = '<div class="done"><div class="check">✓</div><h1>Registrado / Saved</h1><p><b>' + esc(AC[accion]) + '</b> · ' + esc(D.v) + '</p><p>' + esc(nombre) + ' · ' + esc(t) + '</p><p>' + (novedad ? 'CON NOVEDAD / Issue reported' : 'SIN NOVEDAD / No issues') + '</p><p>Ya puedes cerrar esta página.<br>You can close this page.</p></div>';
+      app.innerHTML = '<div class="done"><div class="check">✓</div><h1>Registrado / Saved</h1><p><b>' + esc(AC[accion]) + '</b> · ' + esc(D.v) + '</p><p>' + esc(nombre) + ' · ' + esc(t) + '</p><p>' + (novedad ? 'CON NOVEDAD / Issue reported' : 'SIN NOVEDAD / No issues') + '</p><p>Medidor / Meter: ' + esc(mv) + '</p><p>Ya puedes cerrar esta página.<br>You can close this page.</p></div>';
     })
     .catch(function(x){
       var m = (x && x.message) ? x.message : "intenta de nuevo / try again";
